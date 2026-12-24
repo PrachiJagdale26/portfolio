@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/*
+ * Theme tokens. Dark is the default; the inline script in layout.tsx sets
+ * data-theme before first paint so there is no flash. The accent values are
+ * overridden from src/content/site.ts, so change the accent there.
+ */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0c0f;
+  --surface: #15161b;
+  --ink: #f4f2ed;
+  --muted: #a6a39c;
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --accent: #2f5fe0;
+  --accent-text: #7fa3ff;
+  --on-accent: #ffffff;
+  --ok: #4ade80;
+  --ok-text: #86efac;
+  --tint: transparent;
 }
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --ink: #14151a;
+  --muted: #55565c;
+  --line: color-mix(in srgb, var(--ink) 15%, transparent);
+  --accent: #2450c8;
+  --accent-text: #2450c8;
+  --on-accent: #ffffff;
+  --ok: #16a34a;
+  --ok-text: #15803d;
+}
+
+/* Visitor picker tints. Kept very faint so contrast never changes. */
+[data-persona="recruiter"] { --tint: color-mix(in srgb, var(--accent) 5%, transparent); }
+[data-persona="manager"] { --tint: color-mix(in srgb, #c08a3e 6%, transparent); }
+[data-persona="engineer"] { --tint: color-mix(in srgb, #2fa37a 6%, transparent); }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-ok-text: var(--ok-text);
   --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-geist-sans);
+  --font-serif: var(--font-fraunces);
   --font-mono: var(--font-geist-mono);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    /* Anchor jumps land below the fixed header. */
+    scroll-padding-top: 8.5rem;
+    -webkit-text-size-adjust: 100%;
   }
+  @media (min-width: 1024px) {
+    html { scroll-padding-top: 6rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  body {
+    background: var(--bg);
+    background-image: linear-gradient(var(--tint), var(--tint));
+    color: var(--ink);
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  /* Long words (URLs, emails, unfilled placeholders) wrap instead of widening
+     the page, and single-column grids may shrink below their content. */
+  body { overflow-wrap: break-word; }
+  :where(.grid) { grid-template-columns: minmax(0, 1fr); }
+  p { text-wrap: pretty; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .page-x { padding-inline: clamp(18px, 6vw, 96px); }
+
+  .headline {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+    font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* Reveal: hidden only after JS has armed an element that is off screen,
+     so content is always visible without JavaScript. */
+  .reveal[data-armed="true"] {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .reveal {
+    transition: opacity 550ms var(--ease-out-soft), transform 550ms var(--ease-out-soft);
+  }
+
+  .marquee-track { animation: marquee 40s linear infinite; }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track { animation-play-state: paused; }
+
+  .pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--ok);
+    animation: pulse 1.8s var(--ease-out-soft) infinite;
+  }
+
+  .hero-in { animation: rise 600ms var(--ease-out-soft) both; }
+
+  /* Variable fonts have overlapping contours, so a plain stroke shows lines
+     inside letters. Painting the fill (in the page colour) over a doubled
+     stroke hides those, leaving a clean outer outline. */
+  .outline-word {
+    color: var(--bg);
+    -webkit-text-stroke: 3px var(--accent-text);
+    paint-order: stroke fill;
+  }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+[data-intro="1"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: var(--bg);
+  animation: intro-cover 0s linear 4s forwards;
+}
+@keyframes intro-cover { to { visibility: hidden; } }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal[data-armed="true"] { opacity: 1; transform: none; }
+  .marquee-track { animation: none; }
+  .pulse-dot::after { display: none; }
 }

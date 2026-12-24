@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" role="img" aria-label="Portrait placeholder">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d8a84"/>
+      <stop offset="1" stop-color="#5d5b57"/>
+    </linearGradient>
+  </defs>
+  <circle cx="300" cy="250" r="118" fill="url(#g)"/>
+  <path d="M300 395c-150 0-250 95-262 260-2 30 0 95 0 95h524s2-65 0-95C550 490 450 395 300 395z" fill="url(#g)"/>
+</svg>
