@@ -25,7 +25,8 @@ export const site: SiteConfig = {
   // Section numbers (01 / PROOF …) recalculate automatically.
   sections: [
     { id: "hero", enabled: true },
-    { id: "proof", enabled: true },
+    // "So far" (stats and the skills marquee): switched off at your request.
+    { id: "proof", enabled: false },
     { id: "experience", enabled: true },
     { id: "work", enabled: true },
     // Off until you add working principles or testimonials.
